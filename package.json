@@ -31,12 +31,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/YetesfaAlemayehu/md-view-toggle.git"
+    "url": "https://github.com/yetesfa/md-view-toggle.git"
   },
   "bugs": {
-    "url": "https://github.com/YetesfaAlemayehu/md-view-toggle/issues"
+    "url": "https://github.com/yetesfa/md-view-toggle/issues"
   },
-  "homepage": "https://github.com/YetesfaAlemayehu/md-view-toggle#readme",
+  "homepage": "https://github.com/yetesfa/md-view-toggle#readme",
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:markdown"

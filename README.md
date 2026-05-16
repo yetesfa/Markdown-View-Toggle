@@ -17,11 +17,23 @@ That's it. No configuration. No bloat.
 
 ## Install
 
-From the VS Code Marketplace: search **"Markdown View Toggle"** in the Extensions sidebar, or:
+### Cursor, VSCodium, Gitpod, Theia (uses Open VSX)
+
+Search **"Markdown View Toggle"** in the Extensions sidebar, or:
 
 ```
 ext install YetesfaAlemayehu.md-view-toggle
 ```
+
+### VS Code (official Microsoft build)
+
+Download the latest `md-view-toggle-X.Y.Z.vsix` from the [Releases page](https://github.com/yetesfa/md-view-toggle/releases), then:
+
+```bash
+code --install-extension md-view-toggle-X.Y.Z.vsix
+```
+
+Or in VS Code: `Ctrl+Shift+P` → **Extensions: Install from VSIX...** → pick the downloaded file.
 
 ## Usage
 
@@ -42,4 +54,4 @@ VS Code already has `Open Preview` and `Open Preview to the Side`, but switching
 
 ## License
 
-MIT © [Yetesfa Alemayehu](https://github.com/YetesfaAlemayehu)
+MIT © [Yetesfa Alemayehu](https://github.com/yetesfa)

@@ -1,125 +1,148 @@
 # Publishing checklist
 
-End-to-end steps to ship this extension to the VS Code Marketplace (and Open VSX for VSCodium/Cursor users).
+End-to-end steps to ship this extension publicly **without a credit card**, via:
+
+1. **Open VSX Registry** — covers Cursor, VSCodium, Gitpod, Theia (the open-source VS Code forks)
+2. **GitHub Releases** — covers official VS Code users (one-click `.vsix` install)
+
+> **Microsoft Marketplace** (`marketplace.visualstudio.com`) requires Azure DevOps + a credit card on file in some regions. If you ever get a card, see the appendix at the bottom — the package.json is already configured for it.
 
 ---
 
-## Prerequisites (one-time, ~30 min)
+## Step 1 — Push to GitHub
 
-### 1. Install the publish CLIs
+The Open VSX listing and `.vsix` releases both live in your GitHub repo. Push the project first.
 
-```bash
-npm install -g @vscode/vsce ovsx
-```
-
-### 2. Get a Personal Access Token (PAT) from Azure DevOps
-
-1. Go to [dev.azure.com](https://dev.azure.com/) — sign in with the same Microsoft account you used to register the `YetesfaAlemayehu` publisher.
-2. Top-right user icon → **Personal access tokens** → **+ New Token**.
-3. Set:
-   - **Name:** `vsce-publish`
-   - **Organization:** ⚠️ **All accessible organizations** (NOT the default single org — single-org PATs fail to publish with a confusing error)
-   - **Expiration:** 1 year (max)
-   - **Scopes:** click **Show all scopes**, then under **Marketplace** check **Manage**
-4. Click **Create** and copy the token immediately — you can't see it again.
-
-### 3. Log in
+### Install the GitHub CLI
 
 ```bash
-vsce login YetesfaAlemayehu
-# paste the PAT when prompted
+sudo snap install gh
+gh auth login
+# choose: GitHub.com → HTTPS → Yes (authenticate Git) → Login with web browser
+# follow the link, paste the one-time code, authorize
 ```
 
-### 4. (Optional but recommended) Open VSX setup
-
-VSCodium, Cursor, Gitpod, and Theia don't use the official marketplace — they use [Open VSX](https://open-vsx.org/). One-time setup:
-
-1. Sign in to [open-vsx.org](https://open-vsx.org/) with GitHub.
-2. Click your avatar → **Settings** → **Access Tokens** → **Generate new token**.
-3. Create the namespace once:
-   ```bash
-   npx ovsx create-namespace YetesfaAlemayehu --pat <OPEN_VSX_TOKEN>
-   ```
-
----
-
-## Create the GitHub repo
-
-The marketplace listing links to a `repository` URL in `package.json`. You haven't pushed yet — do it now:
+### Push the repo
 
 ```bash
 cd ~/Documents/md-view-toggle
-
-# init local repo
 git init
 git add .
 git commit -m "Initial commit — Markdown View Toggle v0.1.0"
-
-# create the repo on GitHub (requires gh CLI logged in)
-gh repo create YetesfaAlemayehu/md-view-toggle --public --source=. --remote=origin --push
-
-# OR manually: create the repo on github.com, then:
-# git remote add origin https://github.com/YetesfaAlemayehu/md-view-toggle.git
-# git branch -M main
-# git push -u origin main
+gh repo create yetesfa/md-view-toggle --public --source=. --remote=origin --push
 ```
 
-If you don't have `gh` installed: `sudo apt install gh && gh auth login` (Linux), or grab it from [cli.github.com](https://cli.github.com/).
+You should now see your code at `https://github.com/yetesfa/md-view-toggle`.
 
 ---
 
-## Publish
+## Step 2 — Open VSX Registry (free, GitHub login, no card)
 
-### Smoke-test the package first
+### Sign in
+
+1. Go to https://open-vsx.org
+2. Click **Log in** (top right) → **GitHub** → authorize
+3. Open VSX uses your GitHub username (`YetesfaAlemayehu`) automatically
+
+### Generate a publish token
+
+1. Click your avatar (top right) → **Settings**
+2. **Access Tokens** → **Generate New Token**
+3. Description: `vsce-publish`
+4. Click **Generate** — copy the token immediately (you only see it once)
+
+Store it somewhere safe — a password manager or a scratch file. You'll need it again for future releases.
+
+### Create your namespace (one-time)
+
+Open VSX requires you to "claim" your publisher name once before you can publish under it:
 
 ```bash
-vsce package
-# produces md-view-toggle-0.1.0.vsix
+npx ovsx create-namespace YetesfaAlemayehu --pat <YOUR_OPEN_VSX_TOKEN>
+```
+
+Expected output: `Created namespace YetesfaAlemayehu`. If it says "already exists" — that's fine too, you own it.
+
+### Publish
+
+```bash
+cd ~/Documents/md-view-toggle
+npx ovsx publish md-view-toggle-0.1.0.vsix --pat <YOUR_OPEN_VSX_TOKEN>
+```
+
+After ~30 seconds your extension is live at:
+
+```
+https://open-vsx.org/extension/yetesfa/md-view-toggle
+```
+
+Cursor / VSCodium users can now search "Markdown View Toggle" in their Extensions sidebar.
+
+---
+
+## Step 3 — GitHub Release (for official VS Code users)
+
+The official VS Code app doesn't read from Open VSX. To reach those users, attach the `.vsix` to a GitHub Release:
+
+```bash
+cd ~/Documents/md-view-toggle
+git tag v0.1.0
+git push --tags
+
+gh release create v0.1.0 \
+  md-view-toggle-0.1.0.vsix \
+  --title "v0.1.0 — Initial release" \
+  --notes "Adds toggle icons to the editor title bar for .md files. See README for usage."
+```
+
+This creates a public release page at `github.com/yetesfa/md-view-toggle/releases/tag/v0.1.0` with the `.vsix` attached. Users install it with:
+
+```bash
 code --install-extension md-view-toggle-0.1.0.vsix
-# reload window, open a .md file, confirm the two icons appear
 ```
 
-If anything looks off, fix it and re-run `vsce package`. **Do not publish without smoke-testing locally first** — once a version is published you cannot overwrite it; you'd have to bump to 0.1.1.
-
-### Publish to VS Code Marketplace
-
-```bash
-vsce publish
-```
-
-That's it. The extension appears at:
-- `https://marketplace.visualstudio.com/items?itemName=YetesfaAlemayehu.md-view-toggle`
-
-Indexing for search takes ~5-15 minutes. Install via `ext install YetesfaAlemayehu.md-view-toggle` works almost immediately.
-
-### Publish to Open VSX (same .vsix)
-
-```bash
-npx ovsx publish md-view-toggle-0.1.0.vsix --pat <OPEN_VSX_TOKEN>
-```
+The README already links to this page.
 
 ---
 
 ## Releasing future versions
 
 ```bash
-# auto-bumps package.json version, commits, tags
-vsce publish patch   # 0.1.0 → 0.1.1
-vsce publish minor   # 0.1.0 → 0.2.0
-vsce publish major   # 0.1.0 → 1.0.0
+# 1. Bump version in package.json, commit
+npm version patch    # 0.1.0 → 0.1.1  (or: minor / major)
+git push
 
-# then re-publish the new .vsix to Open VSX
-npx ovsx publish *.vsix --pat <OPEN_VSX_TOKEN>
+# 2. Rebuild the .vsix
+vsce package
 
-# push the version bump commit and tag
-git push && git push --tags
+# 3. Publish to Open VSX
+npx ovsx publish md-view-toggle-0.1.1.vsix --pat <YOUR_OPEN_VSX_TOKEN>
+
+# 4. Cut a GitHub release
+git push --tags
+gh release create v0.1.1 md-view-toggle-0.1.1.vsix --generate-notes
 ```
+
+---
+
+## Appendix — Microsoft Marketplace (if you ever get a card)
+
+The `package.json` is already configured. When ready:
+
+```bash
+# 1. Get an Azure DevOps PAT (Marketplace: Manage scope, All accessible orgs)
+vsce login YetesfaAlemayehu
+
+# 2. Publish
+vsce publish
+```
+
+That's the only difference. Same `.vsix`, additional registry. Users would then install via `ext install YetesfaAlemayehu.md-view-toggle` in official VS Code.
 
 ---
 
 ## Troubleshooting
 
-- **"ERR Invalid publisher name"** — your PAT was created with single-org scope. Re-create with "All accessible organizations".
-- **"Make sure to edit the README.md before publishing"** — the README still contains placeholder text vsce dislikes; ours is clean so this shouldn't trigger.
-- **Icon doesn't show up** — confirm `icon.png` is in the project root, listed in `package.json`, and NOT excluded by `.vscodeignore`.
-- **CHANGELOG.md missing warning** — non-blocking. Add one later if you want a release log on the marketplace page.
+- **`npx ovsx create-namespace` says "unauthorized"** — token was generated for a different GitHub account, or scope expired. Generate a new one.
+- **GitHub Release shows the `.vsix` but `code --install-extension` fails** — make sure the user downloads the raw file, not the GitHub page HTML. The asset URL ends in `.vsix`.
+- **Open VSX listing has no icon** — verify `icon.png` is at the project root and not in `.vscodeignore`. Repackage with `vsce package` and re-upload.
