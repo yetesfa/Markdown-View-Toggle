@@ -1,0 +1,72 @@
+{
+  "name": "md-view-toggle",
+  "displayName": "Markdown View Toggle",
+  "description": "Adds one-click 'Rendered' and 'Source' toggle buttons to the editor title bar for Markdown files — like Warp.",
+  "version": "0.1.0",
+  "publisher": "YetesfaAlemayehu",
+  "author": {
+    "name": "Yetesfa Alemayehu"
+  },
+  "license": "MIT",
+  "icon": "icon.png",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "markdown",
+    "preview",
+    "toggle",
+    "viewer",
+    "warp",
+    "render",
+    "source"
+  ],
+  "galleryBanner": {
+    "color": "#0f172a",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YetesfaAlemayehu/md-view-toggle.git"
+  },
+  "bugs": {
+    "url": "https://github.com/YetesfaAlemayehu/md-view-toggle/issues"
+  },
+  "homepage": "https://github.com/YetesfaAlemayehu/md-view-toggle#readme",
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:markdown"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "mdViewToggle.showRendered",
+        "title": "Markdown: Show Rendered",
+        "icon": "$(preview)"
+      },
+      {
+        "command": "mdViewToggle.showDefault",
+        "title": "Markdown: Show Default (Source)",
+        "icon": "$(code)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "mdViewToggle.showDefault",
+          "when": "resourceExtname == .md || activeWebviewPanelId =~ /markdown.preview/",
+          "group": "navigation@-2"
+        },
+        {
+          "command": "mdViewToggle.showRendered",
+          "when": "resourceExtname == .md || activeWebviewPanelId =~ /markdown.preview/",
+          "group": "navigation@-1"
+        }
+      ]
+    }
+  }
+}

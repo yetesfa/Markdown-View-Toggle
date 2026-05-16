@@ -1,0 +1,9 @@
+.vscode/**
+.vscode-test/**
+.gitignore
+.git/**
+**/*.vsix
+TEST.md
+icon.svg
+PUBLISHING.md
+node_modules/**
