@@ -29,10 +29,10 @@ cd ~/Documents/md-view-toggle
 git init
 git add .
 git commit -m "Initial commit — Markdown View Toggle v0.1.0"
-gh repo create yetesfa/md-view-toggle --public --source=. --remote=origin --push
+gh repo create yetesfa/Markdown-View-Toggle --public --source=. --remote=origin --push
 ```
 
-You should now see your code at `https://github.com/yetesfa/md-view-toggle`.
+You should now see your code at `https://github.com/yetesfa/Markdown-View-Toggle`.
 
 ---
 
@@ -73,7 +73,7 @@ npx ovsx publish md-view-toggle-0.1.0.vsix --pat <YOUR_OPEN_VSX_TOKEN>
 After ~30 seconds your extension is live at:
 
 ```
-https://open-vsx.org/extension/yetesfa/md-view-toggle
+https://open-vsx.org/extension/yetesfa/Markdown-View-Toggle
 ```
 
 Cursor / VSCodium users can now search "Markdown View Toggle" in their Extensions sidebar.
@@ -95,7 +95,7 @@ gh release create v0.1.0 \
   --notes "Adds toggle icons to the editor title bar for .md files. See README for usage."
 ```
 
-This creates a public release page at `github.com/yetesfa/md-view-toggle/releases/tag/v0.1.0` with the `.vsix` attached. Users install it with:
+This creates a public release page at `github.com/yetesfa/Markdown-View-Toggle/releases/tag/v0.1.0` with the `.vsix` attached. Users install it with:
 
 ```bash
 code --install-extension md-view-toggle-0.1.0.vsix

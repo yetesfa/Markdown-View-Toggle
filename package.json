@@ -1,12 +1,10 @@
 {
   "name": "md-view-toggle",
   "displayName": "Markdown View Toggle",
-  "description": "Adds one-click 'Rendered' and 'Source' toggle buttons to the editor title bar for Markdown files — like Warp.",
-  "version": "0.1.0",
+  "description": "GitHub-styled markdown preview + one-click Rendered / Source / Split toggle. Inspired by Warp and bierner's GitHub Preview Styling.",
+  "version": "0.4.0",
   "publisher": "YetesfaAlemayehu",
-  "author": {
-    "name": "Yetesfa Alemayehu"
-  },
+  "author": "Yetesfa Alemayehu",
   "license": "MIT",
   "icon": "icon.png",
   "engines": {
@@ -23,7 +21,11 @@
     "viewer",
     "warp",
     "render",
-    "source"
+    "source",
+    "split",
+    "github",
+    "theme",
+    "styles"
   ],
   "galleryBanner": {
     "color": "#0f172a",
@@ -31,12 +33,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/yetesfa/md-view-toggle.git"
+    "url": "git+https://github.com/yetesfa/Markdown-View-Toggle.git"
   },
   "bugs": {
-    "url": "https://github.com/yetesfa/md-view-toggle/issues"
+    "url": "https://github.com/yetesfa/Markdown-View-Toggle/issues"
   },
-  "homepage": "https://github.com/yetesfa/md-view-toggle#readme",
+  "homepage": "https://github.com/yetesfa/Markdown-View-Toggle#readme",
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:markdown"
@@ -52,6 +54,34 @@
         "command": "mdViewToggle.showDefault",
         "title": "Markdown: Show Default (Source)",
         "icon": "$(code)"
+      },
+      {
+        "command": "mdViewToggle.showSplit",
+        "title": "Markdown: Show Split View (Source + Preview)",
+        "icon": "$(layout-sidebar-right)"
+      },
+      {
+        "command": "mdViewToggle.cycleView",
+        "title": "Markdown: Toggle View (Source → Rendered → Split)"
+      },
+      {
+        "command": "mdViewToggle.openAllAsRendered",
+        "title": "Markdown: Set All Workspace .md to Open as Rendered"
+      },
+      {
+        "command": "mdViewToggle.pickGithubTheme",
+        "title": "Markdown: Pick GitHub Preview Theme"
+      }
+    ],
+    "markdown.previewStyles": [
+      "./themes/auto.css"
+    ],
+    "keybindings": [
+      {
+        "command": "mdViewToggle.cycleView",
+        "key": "ctrl+alt+m",
+        "mac": "cmd+alt+m",
+        "when": "editorLangId == markdown || activeWebviewPanelId =~ /markdown.preview/"
       }
     ],
     "menus": {
@@ -59,14 +89,67 @@
         {
           "command": "mdViewToggle.showDefault",
           "when": "resourceExtname == .md || activeWebviewPanelId =~ /markdown.preview/",
-          "group": "navigation@-2"
+          "group": "navigation@-3"
         },
         {
           "command": "mdViewToggle.showRendered",
           "when": "resourceExtname == .md || activeWebviewPanelId =~ /markdown.preview/",
+          "group": "navigation@-2"
+        },
+        {
+          "command": "mdViewToggle.showSplit",
+          "when": "resourceExtname == .md || activeWebviewPanelId =~ /markdown.preview/",
           "group": "navigation@-1"
         }
       ]
+    },
+    "configuration": {
+      "title": "Markdown View Toggle",
+      "properties": {
+        "mdViewToggle.autoOpenRenderedFor": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "README.md",
+            "CHANGELOG.md",
+            "LICENSE.md",
+            "CONTRIBUTING.md",
+            "CODE_OF_CONDUCT.md"
+          ],
+          "description": "Filenames (basename, case-insensitive) that should auto-open in rendered view the first time you open them per session. Per-file preferences set by clicking the toggle icons override this list."
+        },
+        "mdViewToggle.githubTheme": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "light",
+            "dark",
+            "dark_dimmed",
+            "dark_high_contrast",
+            "dark_colorblind",
+            "light_colorblind"
+          ],
+          "enumDescriptions": [
+            "Follow VS Code color theme (default)",
+            "Always use GitHub light",
+            "Always use GitHub dark",
+            "GitHub's reduced-contrast dark",
+            "Maximum-contrast dark (accessibility)",
+            "Protanopia & Deuteranopia palette (dark)",
+            "Protanopia & Deuteranopia palette (light)"
+          ],
+          "default": "auto",
+          "description": "Which GitHub theme variant to use for the markdown preview. Pick via the status-bar item or the 'Markdown: Pick GitHub Preview Theme' command."
+        }
+      }
     }
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "github-markdown-css": "^5.9.0"
   }
 }
