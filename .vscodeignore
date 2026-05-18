@@ -9,3 +9,8 @@ TEST.md
 icon.svg
 PUBLISHING.md
 node_modules/**
+src/**
+package-lock.json
+esbuild.config.js
+.eslintrc*
+**/*.map

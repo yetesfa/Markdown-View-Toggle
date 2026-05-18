@@ -1,8 +1,8 @@
 {
   "name": "md-view-toggle",
   "displayName": "Markdown View Toggle",
-  "description": "GitHub-styled markdown preview + one-click Rendered / Source / Split toggle. Inspired by Warp and bierner's GitHub Preview Styling.",
-  "version": "0.4.0",
+  "description": "Toggle Markdown views (Source / Rendered / Split), GitHub-themed preview, and export to HTML/PDF/PNG/JPEG. All in one.",
+  "version": "0.5.0",
   "publisher": "YetesfaAlemayehu",
   "author": "Yetesfa Alemayehu",
   "license": "MIT",
@@ -25,7 +25,12 @@
     "split",
     "github",
     "theme",
-    "styles"
+    "styles",
+    "pdf",
+    "export",
+    "html",
+    "mermaid",
+    "emoji"
   ],
   "galleryBanner": {
     "color": "#0f172a",
@@ -39,7 +44,7 @@
     "url": "https://github.com/yetesfa/Markdown-View-Toggle/issues"
   },
   "homepage": "https://github.com/yetesfa/Markdown-View-Toggle#readme",
-  "main": "./extension.js",
+  "main": "./dist/extension.js",
   "activationEvents": [
     "onLanguage:markdown"
   ],
@@ -71,6 +76,30 @@
       {
         "command": "mdViewToggle.pickGithubTheme",
         "title": "Markdown: Pick GitHub Preview Theme"
+      },
+      {
+        "command": "mdViewToggle.pickExport",
+        "title": "Markdown: Export…"
+      },
+      {
+        "command": "mdViewToggle.exportHtml",
+        "title": "Markdown: Export as HTML"
+      },
+      {
+        "command": "mdViewToggle.exportPdf",
+        "title": "Markdown: Export as PDF"
+      },
+      {
+        "command": "mdViewToggle.exportPng",
+        "title": "Markdown: Export as PNG"
+      },
+      {
+        "command": "mdViewToggle.exportJpeg",
+        "title": "Markdown: Export as JPEG"
+      },
+      {
+        "command": "mdViewToggle.exportAll",
+        "title": "Markdown: Export as HTML, PDF, PNG, and JPEG"
       }
     ],
     "markdown.previewStyles": [
@@ -100,6 +129,20 @@
           "command": "mdViewToggle.showSplit",
           "when": "resourceExtname == .md || activeWebviewPanelId =~ /markdown.preview/",
           "group": "navigation@-1"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "mdViewToggle.pickExport",
+          "when": "resourceExtname == .md",
+          "group": "navigation@99"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "mdViewToggle.pickExport",
+          "when": "resourceExtname == .md",
+          "group": "navigation@99"
         }
       ]
     },
@@ -142,14 +185,91 @@
           ],
           "default": "auto",
           "description": "Which GitHub theme variant to use for the markdown preview. Pick via the status-bar item or the 'Markdown: Pick GitHub Preview Theme' command."
+        },
+        "mdViewToggle.preview.taskLists": {
+          "type": "boolean",
+          "default": true,
+          "description": "Render `- [ ] task` and `- [x] task` as GitHub-style checkboxes."
+        },
+        "mdViewToggle.preview.emoji": {
+          "type": "boolean",
+          "default": true,
+          "description": "Render `:smile:` and similar shortcodes as emoji."
+        },
+        "mdViewToggle.preview.containers": {
+          "type": "boolean",
+          "default": true,
+          "description": "Render `::: warning … :::` blocks as styled admonition containers (warning, note, tip, danger, info)."
+        },
+        "mdViewToggle.preview.mermaid": {
+          "type": "boolean",
+          "default": true,
+          "description": "Render Mermaid diagrams from fenced code blocks (```mermaid)."
+        },
+        "mdViewToggle.preview.mermaidServer": {
+          "type": "string",
+          "default": "https://unpkg.com/mermaid/dist/mermaid.min.js",
+          "description": "URL of the Mermaid library used to render diagrams. Override for offline / self-hosted setups."
+        },
+        "mdViewToggle.export.outputDirectory": {
+          "type": "string",
+          "default": "",
+          "description": "Directory to save exports. Empty = same as source file. Absolute, workspace-relative, or `~/...` paths supported."
+        },
+        "mdViewToggle.export.executablePath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to a Chrome/Edge/Chromium executable. Empty = auto-detect installed browser, then auto-download managed Chromium (~150 MB, one-time)."
+        },
+        "mdViewToggle.export.pdfFormat": {
+          "type": "string",
+          "enum": [
+            "A4",
+            "A3",
+            "A5",
+            "Letter",
+            "Legal",
+            "Tabloid"
+          ],
+          "default": "A4",
+          "description": "Paper format for PDF export."
+        },
+        "mdViewToggle.export.pdfMargin": {
+          "type": "string",
+          "default": "1cm",
+          "description": "Uniform page margin for PDF export (units: mm, cm, in, px)."
+        },
+        "mdViewToggle.export.pdfDisplayHeaderFooter": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show page number and filename in PDF header/footer."
+        },
+        "mdViewToggle.export.imageQuality": {
+          "type": "number",
+          "default": 90,
+          "minimum": 0,
+          "maximum": 100,
+          "description": "JPEG quality (0-100). PNG ignores this."
         }
       }
     }
   },
   "scripts": {
+    "build": "esbuild src/extension.js --bundle --platform=node --target=node18 --external:vscode --outfile=dist/extension.js --minify",
+    "build:dev": "esbuild src/extension.js --bundle --platform=node --target=node18 --external:vscode --outfile=dist/extension.js --sourcemap",
+    "vscode:prepublish": "npm run build",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
+  "dependencies": {
+    "@puppeteer/browsers": "^2.0.0",
+    "markdown-it": "^14.1.1",
+    "markdown-it-container": "^4.0.0",
+    "markdown-it-emoji": "^3.0.0",
+    "markdown-it-task-lists": "^2.1.1",
+    "puppeteer-core": "^22.0.0"
+  },
   "devDependencies": {
+    "esbuild": "^0.20.0",
     "github-markdown-css": "^5.9.0"
   }
 }
